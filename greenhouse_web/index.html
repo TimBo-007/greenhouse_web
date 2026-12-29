@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>智慧农业大棚数字孪生可视化平台</title>
+<link rel="stylesheet" href="assets/css/app.css" />
+</head>
+<body>
+<!-- ============ SVG 图标库 ============ -->
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="ico-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></symbol>
+  <symbol id="ico-env" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2"/><path d="M8 2.2v1.4M8 12.4v1.4M2.2 8h1.4M12.4 8h1.4M3.9 3.9l1 1M11.1 11.1l1 1M12.1 3.9l-1 1M4.9 11.1l-1 1"/><path d="M8.5 17.5h10a2.6 2.6 0 0 0 .4-5.16A4 4 0 0 0 11.3 13a2.3 2.3 0 0 0-2.8 4.5z"/></symbol>
+  <symbol id="ico-slider" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="currentColor" stroke="none"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="currentColor" stroke="none"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="8" cy="17" r="2.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ico-chart" viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><rect x="7" y="12" width="3" height="5" rx=".6"/><rect x="12" y="8" width="3" height="9" rx=".6"/><rect x="17" y="5" width="3" height="12" rx=".6"/></symbol>
+  <symbol id="ico-alert" viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19L12 3.5z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="16.8" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ico-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 1 3.6 10.8c-.7.5-1.1 1.3-1.1 2.2h-5c0-.9-.4-1.7-1.1-2.2A6 6 0 0 1 12 3z"/></symbol>
+  <symbol id="ico-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></symbol>
+  <symbol id="ico-temp" viewBox="0 0 24 24"><path d="M10 13.6V5a2 2 0 1 1 4 0v8.6a4.2 4.2 0 1 1-4 0z"/><line x1="12" y1="10" x2="12" y2="17"/><circle cx="12" cy="17.6" r="1.3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ico-humi" viewBox="0 0 24 24"><path d="M12 3.2c3.4 4 6 7 6 10.3a6 6 0 0 1-12 0c0-3.3 2.6-6.3 6-10.3z"/><path d="M9.2 14.2a3 3 0 0 0 2.8 2.6"/></symbol>
+  <symbol id="ico-soil" viewBox="0 0 24 24"><path d="M12 21v-8"/><path d="M12 13c0-4 3-7 7.5-7 0 4-3 7-7.5 7z"/><path d="M12 15.5c0-3.2-2.6-5.5-6.5-5.5 0 3.2 2.6 5.5 6.5 5.5z"/></symbol>
+  <symbol id="ico-water" viewBox="0 0 24 24"><path d="M3 7.5c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M3 12.5c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/><path d="M3 17.5c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/></symbol>
+  <symbol id="ico-lux" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/></symbol>
+  <symbol id="ico-air" viewBox="0 0 24 24"><path d="M3 8h10.5a2.8 2.8 0 1 0-2.8-2.8"/><path d="M3 12h15.5a2.9 2.9 0 1 1-2.9 2.9"/><path d="M3 16h7a2.4 2.4 0 1 1-2.4 2.4"/></symbol>
+  <symbol id="ico-leaf" viewBox="0 0 24 24"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z"/><path d="M5 19c3-5 7-8 11-10"/></symbol>
+  <symbol id="ico-pump" viewBox="0 0 24 24"><path d="M12 3c2.8 3.3 5 5.7 5 8.4a5 5 0 0 1-10 0C7 8.7 9.2 6.3 12 3z"/><path d="M4 20c2-1.2 4-1.2 6 0s4 1.2 6 0 3-1 4-.4"/></symbol>
+  <symbol id="ico-fan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 10c-.5-3 1-6.5 4-6.5 2.4 0 3.2 3 1.4 5C16 10 13.6 10.4 12 10z"/><path d="M12 14c3 .5 6.5-1 6.5-4 0-1.6-1.2-2.6-2.6-2.6M14 12c-.5 3-4 4.4-6.4 3.2-2.1-1.2-2-4.2.1-5.4 1.6-.9 3.3-.2 4.3 2.2z" fill="none"/></symbol>
+  <symbol id="ico-heat" viewBox="0 0 24 24"><path d="M12 3.2c1 3 4.2 5 4.2 9.2a4.2 4.2 0 0 1-8.4 0c0-2 1-3.2 2-4.2.2 1.6 1.1 2.3 2 2.4-.5-3-1-5.2.2-7.4z"/><path d="M12 17.2c1.2 0 2-.9 2-2.1 0-1.1-.9-1.8-2-3.3-1.1 1.5-2 2.2-2 3.3 0 1.2.8 2.1 2 2.1z"/></symbol>
+  <symbol id="ico-lamp" viewBox="0 0 24 24"><path d="M9 17.5h6M10 20.5h4"/><path d="M12 3.2a5.8 5.8 0 0 1 3.5 10.4c-.6.5-1 1.2-1 2h-5c0-.8-.4-1.5-1-2A5.8 5.8 0 0 1 12 3.2z"/><path d="M12 6.8v4.4M9.8 8.5 12 11.2l2.2-2.7" stroke-width="1.3"/></symbol>
+  <symbol id="ico-curtain" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="4.2" rx="1.2"/><path d="M5 11.5h14M5 15.2h14M5 18.9h9"/><path d="M8.5 11.5v7.4M12 11.5v7.4M15.5 11.5v7.4" stroke-width="1"/></symbol>
+  <symbol id="ico-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15l1.5-2z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol>
+  <symbol id="ico-wifi" viewBox="0 0 24 24"><path d="M3 9.2a13.5 13.5 0 0 1 18 0"/><path d="M6.5 12.8a8.5 8.5 0 0 1 11 0"/><path d="M10 16.4a3.6 3.6 0 0 1 4 0"/><circle cx="12" cy="19.4" r="1.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ico-chip" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><rect x="9.8" y="9.8" width="4.4" height="4.4" rx=".8"/><path d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3"/></symbol>
+  <symbol id="ico-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2"/></symbol>
+  <symbol id="ico-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.4 1.4"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.4-1.4"/></symbol>
+  <symbol id="ico-bolt" viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H11l-1 8L19.5 10H13l0-7.5z"/></symbol>
+  <symbol id="ico-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5v4.2h-4.2"/></symbol>
+  <symbol id="ico-export" viewBox="0 0 24 24"><path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 14.5v4a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-4"/></symbol>
+  <symbol id="ico-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19.5 6.5"/></symbol>
+  <symbol id="ico-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="ico-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="ico-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12h8M8 15h5"/></symbol>
+</svg>
+
+<div id="app">
+  <!-- ============ 顶栏 ============ -->
+  <header class="topbar">
+    <div class="tb-left">
+      <div class="brand">
+        <div class="brand-logo"><svg class="ico"><use href="#ico-leaf"/></svg></div>
+        <div class="brand-text">
+          <div class="brand-name">智慧农业大棚</div>
+          <div class="brand-sub">STC8G2K64S4 · IoT 中控平台</div>
+        </div>
+      </div>
+      <div class="tb-sep"></div>
+      <div class="tb-chip"><svg class="ico"><use href="#ico-chip"/></svg><span>STC8G2K64S4</span></div>
+      <div class="tb-chip"><svg class="ico"><use href="#ico-wifi"/></svg><span>ESP-01S / BT04-A</span></div>
+    </div>
+    <div class="tb-center">
+      <div class="top-title">
+        <h1>智慧农业大棚数字孪生可视化平台</h1>
+        <div class="top-sub">ENVIRONMENT MONITORING · DEVICE CONTROL · DATA ANALYTICS</div>
+      </div>
+    </div>
+    <div class="tb-right">
+      <div class="src-pill" id="src-pill"><span class="dot"></span><span id="src-text">连接中…</span></div>
+      <div class="tb-clock">
+        <div class="clock-time" id="clock-time">--:--:--</div>
+        <div class="clock-date" id="clock-date">----/--/-- 周-</div>
+      </div>
+      <button class="icon-btn" id="btn-fullscreen" title="全屏显示"><svg class="ico"><use href="#ico-full"/></svg></button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ============ 侧边导航 ============ -->
+    <nav class="sidenav" id="sidenav">
+      <div class="nav-item active" data-view="overview"><svg class="ico"><use href="#ico-grid"/></svg><span>总览驾驶舱</span></div>
+      <div class="nav-item" data-view="env"><svg class="ico"><use href="#ico-env"/></svg><span>环境监测</span></div>
+      <div class="nav-item" data-view="control"><svg class="ico"><use href="#ico-slider"/></svg><span>设备控制</span></div>
+      <div class="nav-item" data-view="analysis"><svg class="ico"><use href="#ico-chart"/></svg><span>数据分析</span></div>
+      <div class="nav-item" data-view="alarm"><svg class="ico"><use href="#ico-alert"/></svg><span>告警中心</span><em class="nav-badge" id="nav-alarm-badge" hidden>0</em></div>
+      <div class="nav-item" data-view="decision"><svg class="ico"><use href="#ico-bulb"/></svg><span>智能决策</span></div>
+      <div class="nav-item" data-view="system"><svg class="ico"><use href="#ico-gear"/></svg><span>系统设置</span></div>
+      <div class="sidenav-foot">
+        <span class="mode-led" id="mode-led"></span>
+        <span id="mode-text">自动</span>
+      </div>
+    </nav>
+
+    <main class="stage">
+      <!-- ================= 视图 1：总览驾驶舱 ================= -->
+      <section class="view view-overview active" id="view-overview">
+        <div class="ov-grid">
+          <!-- 左列 -->
+          <div class="col col-left">
+            <div class="ov-stats">
+              <div class="stat-card">
+                <div class="stat-ico" style="--c:#3ce69c"><svg class="ico"><use href="#ico-env"/></svg></div>
+                <div class="stat-body"><div class="stat-label">监测指标</div><div class="stat-num"><span id="ov-sensor-count">--</span><i>/10</i></div></div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-ico" style="--c:#35c9e8"><svg class="ico"><use href="#ico-bolt"/></svg></div>
+                <div class="stat-body"><div class="stat-label">执行器运行</div><div class="stat-num"><span id="ov-actuator-count">0</span><i>/4</i></div></div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-ico" style="--c:#ff5c73"><svg class="ico"><use href="#ico-bell"/></svg></div>
+                <div class="stat-body"><div class="stat-label">今日告警</div><div class="stat-num"><span id="ov-alarm-count">0</span><i>条</i></div></div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-ico" style="--c:#f5b942"><svg class="ico"><use href="#ico-leaf"/></svg></div>
+                <div class="stat-body"><div class="stat-label">综合评分</div><div class="stat-num"><span id="ov-score">--</span><i>分</i></div></div>
+              </div>
+            </div>
+
+            <div class="panel ov-sensors-panel">
+              <div class="p-head">
+                <div class="p-title">实时环境监测</div>
+                <div class="p-extra"><span id="ov-status-time">--</span></div>
+              </div>
+              <div class="sensor-grid" id="ov-sensor-grid"></div>
+            </div>
+
+            <div class="panel grow">
+              <div class="p-head"><div class="p-title">温湿度实时趋势</div><div class="p-extra">近 2 小时</div></div>
+              <div class="chart" id="chart-trend" data-chart></div>
+            </div>
+          </div>
+
+          <!-- 中列 -->
+          <div class="col col-center">
+            <div class="panel scene-card">
+              <div class="scene-stage" id="scene-overview" data-scene></div>
+            </div>
+            <div class="ov-bottom">
+              <div class="panel">
+                <div class="p-head"><div class="p-title">逐时光照</div><div class="p-extra">30min 均值</div></div>
+                <div class="chart" id="chart-lux" data-chart></div>
+              </div>
+              <div class="panel">
+                <div class="p-head"><div class="p-title">空气质量</div><div class="p-extra">维度评分</div></div>
+                <div class="chart" id="chart-air-radar" data-chart></div>
+              </div>
+              <div class="panel">
+                <div class="p-head"><div class="p-title">设备运行占比</div><div class="p-extra">采样统计</div></div>
+                <div class="chart" id="chart-runtime" data-chart></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右列 -->
+          <div class="col col-right">
+            <div class="panel ov-quick-panel">
+              <div class="p-head">
+                <div class="p-title">快捷控制</div>
+                <div class="p-extra"><span class="tag" id="ov-mode-tag">--</span></div>
+              </div>
+              <div class="quick-rows">
+                <div class="quick-row" data-dev="pump">
+                  <span class="q-ico" style="--c:#35c9e8"><svg class="ico"><use href="#ico-pump"/></svg></span>
+                  <span class="q-name">水泵</span><span class="q-state" id="ov-state-pump">停止</span>
+                  <div class="switch" data-act="toggle" data-dev="pump" id="ov-sw-pump"></div>
+                </div>
+                <div class="quick-row" data-dev="fan">
+                  <span class="q-ico" style="--c:#3ce69c"><svg class="ico"><use href="#ico-fan"/></svg></span>
+                  <span class="q-name">风扇</span><span class="q-state" id="ov-state-fan">停止</span>
+                  <div class="switch" data-act="toggle" data-dev="fan" id="ov-sw-fan"></div>
+                </div>
+                <div class="quick-row" data-dev="heat">
+                  <span class="q-ico" style="--c:#ff9f43"><svg class="ico"><use href="#ico-heat"/></svg></span>
+                  <span class="q-name">加热棒</span><span class="q-state" id="ov-state-heat">停止</span>
+                  <div class="switch" data-act="toggle" data-dev="heat" id="ov-sw-heat"></div>
+                </div>
+                <div class="quick-row" data-dev="light">
+                  <span class="q-ico" style="--c:#f5b942"><svg class="ico"><use href="#ico-lamp"/></svg></span>
+                  <span class="q-name">补光灯</span><span class="q-state" id="ov-state-light">停止</span>
+                  <div class="switch" data-act="toggle" data-dev="light" id="ov-sw-light"></div>
+                </div>
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>补光亮度</span><b id="ov-bri-val">--</b></div>
+                <input type="range" min="2" max="100" step="1" id="ov-bri" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>卷帘开度（遮阳）</span><b id="ov-curtain-val">--</b></div>
+                <input type="range" min="0" max="100" step="5" id="ov-curtain" />
+              </div>
+              <div class="quick-btns">
+                <button class="btn small" data-act="mode" data-value="AUTO">自动模式</button>
+                <button class="btn small" data-act="mode" data-value="MANUAL">手动模式</button>
+                <button class="btn small" data-act="scene" data-value="vent">一键通风</button>
+                <button class="btn small" data-act="scene" data-value="light">一键补光</button>
+              </div>
+            </div>
+
+            <div class="panel grow">
+              <div class="p-head">
+                <div class="p-title">实时告警</div>
+                <div class="p-extra"><span class="link" data-goto="alarm">全部 ›</span></div>
+              </div>
+              <div class="alarm-list" id="ov-alarm-list"></div>
+            </div>
+
+            <div class="panel ov-decide-panel">
+              <div class="p-head">
+                <div class="p-title">智能建议</div>
+                <div class="p-extra"><span class="link" data-goto="decision">详情 ›</span></div>
+              </div>
+              <div class="decide-list" id="ov-decide-list"></div>
+            </div>
+
+            <div class="panel ov-log-panel">
+              <div class="p-head"><div class="p-title">指令日志</div><div class="p-extra" id="ov-log-count">0 条</div></div>
+              <div class="log-list" id="ov-log-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 2：环境监测 ================= -->
+      <section class="view view-env" id="view-env">
+        <div class="env-grid">
+          <div class="col col-left">
+            <div class="panel env-main-panel">
+              <div class="p-head">
+                <div class="p-title">环境指标趋势</div>
+                <div class="metric-tabs" id="env-metric-tabs">
+                  <span class="mtab active" data-key="temp">温度</span>
+                  <span class="mtab" data-key="humi">湿度</span>
+                  <span class="mtab" data-key="lux">光照</span>
+                  <span class="mtab" data-key="soil">土壤</span>
+                  <span class="mtab" data-key="water">水位</span>
+                  <span class="mtab" data-key="co2">CO₂</span>
+                </div>
+              </div>
+              <div class="env-kpis" id="env-kpis"></div>
+              <div class="chart grow" id="chart-env-main" data-chart></div>
+            </div>
+            <div class="panel env-gauge-panel">
+              <div class="p-head"><div class="p-title">空气四合一监测</div><div class="p-extra">CO₂ / TVOC / 甲醛 / AQI</div></div>
+              <div class="chart" id="chart-air-gauges" data-chart></div>
+            </div>
+          </div>
+          <div class="col col-center">
+            <div class="panel scene-card">
+              <div class="scene-stage" id="scene-env" data-scene></div>
+            </div>
+            <div class="panel env-table-panel">
+              <div class="p-head"><div class="p-title">传感器点位详情</div><div class="p-extra">共 10 路采集</div></div>
+              <div class="sensor-table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>监测点位</th><th>传感器</th><th>当前值</th><th>状态</th><th>阈值范围</th></tr></thead>
+                  <tbody id="env-sensor-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col col-right">
+            <div class="panel">
+              <div class="p-head"><div class="p-title">空气维度评分</div><div class="p-extra">0-100 分</div></div>
+              <div class="chart" id="chart-env-radar" data-chart></div>
+            </div>
+            <div class="panel">
+              <div class="p-head"><div class="p-title">传感数据健康度</div><div class="p-extra">10 路</div></div>
+              <div class="chart" id="chart-sensor-health" data-chart></div>
+            </div>
+            <div class="panel grow">
+              <div class="p-head"><div class="p-title">土壤湿度 / 水位对比</div><div class="p-extra">实时</div></div>
+              <div class="compare-bars" id="env-compare"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 3：设备控制 ================= -->
+      <section class="view view-control" id="view-control">
+        <div class="ctrl-grid">
+          <div class="ctrl-col">
+            <div class="panel ctrl-channel">
+              <div class="p-head">
+                <div class="p-title">控制通道</div>
+                <div class="p-extra"><span class="tag" id="ctrl-link-tag">--</span></div>
+              </div>
+              <div class="ch-row"><span>云端 MQTT</span><b id="ctrl-mqtt-text">--</b></div>
+              <div class="ch-row"><span>数据来源</span><b id="ctrl-source-text">--</b></div>
+              <div class="ch-row"><span>固件版本</span><b id="ctrl-fw-text">--</b></div>
+              <div class="mode-switch">
+                <div class="mode-item" data-act="mode" data-value="AUTO" id="ctrl-mode-auto"><b>自动模式</b><span>阈值联动</span></div>
+                <div class="mode-item" data-act="mode" data-value="MANUAL" id="ctrl-mode-manual"><b>手动模式</b><span>指令优先</span></div>
+              </div>
+              <div class="scene-btns">
+                <button class="btn small" data-act="scene" data-value="vent">一键通风</button>
+                <button class="btn small" data-act="scene" data-value="light">一键补光</button>
+                <button class="btn small" data-act="scene" data-value="curtain">展开卷帘</button>
+                <button class="btn small danger" data-act="scene" data-value="off">全部关闭</button>
+              </div>
+            </div>
+            <div class="panel grow">
+              <div class="p-head"><div class="p-title">设备控制</div><div class="p-extra">点击开关下发指令</div></div>
+              <div class="device-cards" id="ctrl-device-cards"></div>
+            </div>
+          </div>
+
+          <div class="ctrl-col">
+            <div class="panel scene-card">
+              <div class="scene-stage" id="scene-control" data-scene></div>
+            </div>
+            <div class="panel">
+              <div class="p-head"><div class="p-title">执行器调节</div><div class="p-extra">拖动松手后下发</div></div>
+              <div class="slider-row">
+                <div class="slider-head"><span>补光灯亮度</span><b id="ctrl-bri-val">--</b></div>
+                <input type="range" min="2" max="100" step="1" id="ctrl-bri" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>卷帘开度</span><b id="ctrl-curtain-val">--</b></div>
+                <input type="range" min="0" max="100" step="5" id="ctrl-curtain" />
+              </div>
+              <div class="scale-row"><span>0° 全关</span><span>90° 半开</span><span>180° 全开</span></div>
+              <div class="btn-row">
+                <button class="btn small" data-act="curtain" data-value="0">全关 0°</button>
+                <button class="btn small" data-act="curtain" data-value="50">半开 90°</button>
+                <button class="btn small" data-act="curtain" data-value="100">全开 180°</button>
+                <button class="btn small" data-act="curtain" data-value="DEMO">三档演示</button>
+                <button class="btn small" data-act="light-auto">光控自动</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ctrl-col">
+            <div class="panel grow param-panel">
+              <div class="p-head">
+                <div class="p-title">自动控制阈值</div>
+                <div class="p-extra">
+                  <button class="btn small" data-act="params-read">读取</button>
+                  <button class="btn small" data-act="params-save">保存</button>
+                  <button class="btn small danger" data-act="params-default">默认</button>
+                </div>
+              </div>
+              <div class="param-grid" id="ctrl-param-grid"></div>
+              <div class="param-tip">阈值生效后设备按「温度 / 湿度 / 土壤 / 水位 / 光照」自动联动执行器；点保存会同时写入设备 EEPROM。</div>
+            </div>
+            <div class="panel ctrl-log-panel">
+              <div class="p-head"><div class="p-title">指令日志</div><div class="p-extra" id="ctrl-log-count">0 条</div></div>
+              <div class="log-list" id="ctrl-log-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 4：数据分析 ================= -->
+      <section class="view view-analysis" id="view-analysis">
+        <div class="an-toolbar panel">
+          <div class="an-range" id="an-range">
+            <span class="rbtn" data-range="1">近 1 小时</span>
+            <span class="rbtn active" data-range="6">近 6 小时</span>
+            <span class="rbtn" data-range="24">近 24 小时</span>
+            <span class="rbtn" data-range="168">近 7 天</span>
+            <span class="rbtn" data-range="0">全部</span>
+          </div>
+          <div class="an-metrics" id="an-metrics">
+            <span class="mchip active" data-key="temp">温度</span>
+            <span class="mchip" data-key="humi">湿度</span>
+            <span class="mchip" data-key="lux">光照</span>
+            <span class="mchip" data-key="soil">土壤</span>
+            <span class="mchip" data-key="water">水位</span>
+            <span class="mchip" data-key="co2">CO₂</span>
+            <span class="mchip" data-key="aqi">AQI</span>
+          </div>
+          <div class="an-actions">
+            <button class="btn small" data-act="an-export-csv"><svg class="ico"><use href="#ico-export"/></svg>导出 CSV</button>
+            <button class="btn small" data-act="an-export-json"><svg class="ico"><use href="#ico-export"/></svg>导出报告</button>
+            <button class="btn small" data-act="an-demo-more">补全演示历史</button>
+          </div>
+        </div>
+        <div class="an-grid">
+          <div class="panel an-main">
+            <div class="p-head">
+              <div class="p-title">指标趋势分析 · <span id="an-metric-name">温度</span></div>
+              <div class="p-extra" id="an-range-text">近 6 小时 · 样本 0</div>
+            </div>
+            <div class="chart" id="chart-an-main" data-chart></div>
+          </div>
+          <div class="panel an-stats">
+            <div class="p-head"><div class="p-title">统计摘要</div><div class="p-extra" id="an-unit">℃</div></div>
+            <div class="an-stat-grid" id="an-stat-grid"></div>
+            <div class="an-note" id="an-note">统计基于当前时间范围内本地采集的历史数据。</div>
+          </div>
+          <div class="panel">
+            <div class="p-head"><div class="p-title">光照与温度关联</div><div class="p-extra">30min 聚合</div></div>
+            <div class="chart" id="chart-an-mix" data-chart></div>
+          </div>
+          <div class="panel">
+            <div class="p-head"><div class="p-title">数值分布直方图</div><div class="p-extra" id="an-hist-name">温度</div></div>
+            <div class="chart" id="chart-an-hist" data-chart></div>
+          </div>
+          <div class="panel">
+            <div class="p-head"><div class="p-title">环境适宜度雷达</div><div class="p-extra">0-100 分</div></div>
+            <div class="chart" id="chart-an-radar" data-chart></div>
+          </div>
+          <div class="panel">
+            <div class="p-head"><div class="p-title">CO₂ 与 AQI 趋势</div><div class="p-extra">双轴</div></div>
+            <div class="chart" id="chart-an-air" data-chart></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 5：告警中心 ================= -->
+      <section class="view view-alarm" id="view-alarm">
+        <div class="alarm-grid">
+          <div class="alarm-stats">
+            <div class="stat-card"><div class="stat-ico" style="--c:#ff5c73"><svg class="ico"><use href="#ico-bell"/></svg></div><div class="stat-body"><div class="stat-label">活动告警</div><div class="stat-num"><span id="al-active">0</span><i>条</i></div></div></div>
+            <div class="stat-card"><div class="stat-ico" style="--c:#f5b942"><svg class="ico"><use href="#ico-clock"/></svg></div><div class="stat-body"><div class="stat-label">今日告警</div><div class="stat-num"><span id="al-today">0</span><i>条</i></div></div></div>
+            <div class="stat-card"><div class="stat-ico" style="--c:#ff8a5c"><svg class="ico"><use href="#ico-alert"/></svg></div><div class="stat-body"><div class="stat-label">严重告警</div><div class="stat-num"><span id="al-critical">0</span><i>条</i></div></div></div>
+            <div class="stat-card"><div class="stat-ico" style="--c:#3ce69c"><svg class="ico"><use href="#ico-check"/></svg></div><div class="stat-body"><div class="stat-label">今日已恢复</div><div class="stat-num"><span id="al-cleared">0</span><i>条</i></div></div></div>
+          </div>
+          <div class="panel alarm-active-panel">
+            <div class="p-head"><div class="p-title">实时活动告警</div><div class="p-extra"><button class="btn small" data-act="alarm-refresh"><svg class="ico"><use href="#ico-refresh"/></svg>刷新</button></div></div>
+            <div class="alarm-full-list" id="al-active-list"></div>
+          </div>
+          <div class="alarm-mid">
+            <div class="panel">
+              <div class="p-head"><div class="p-title">活动告警等级</div><div class="p-extra">严重 / 重要 / 一般</div></div>
+              <div class="chart" id="chart-alarm-donut" data-chart></div>
+            </div>
+            <div class="panel">
+              <div class="p-head"><div class="p-title">告警类型排行</div><div class="p-extra">累计次数</div></div>
+              <div class="chart" id="chart-alarm-type" data-chart></div>
+            </div>
+            <div class="panel">
+              <div class="p-head"><div class="p-title">近 24 小时告警趋势</div><div class="p-extra">按小时</div></div>
+              <div class="chart" id="chart-alarm-trend" data-chart></div>
+            </div>
+          </div>
+          <div class="panel alarm-history-panel">
+            <div class="p-head">
+              <div class="p-title">历史告警记录</div>
+              <div class="filter-chips" id="al-filter">
+                <span class="fchip active" data-level="all">全部</span>
+                <span class="fchip" data-level="critical">严重</span>
+                <span class="fchip" data-level="major">重要</span>
+                <span class="fchip" data-level="minor">一般</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table alarm-table">
+                <thead><tr><th>时间</th><th>告警类型</th><th>等级</th><th>触发值 / 阈值</th><th>状态</th></tr></thead>
+                <tbody id="al-history-body"></tbody>
+              </table>
+            </div>
+            <div class="table-foot"><span id="al-history-count">共 0 条</span><button class="btn small danger" data-act="alarm-clear">清空历史</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 6：智能决策 ================= -->
+      <section class="view view-decision" id="view-decision">
+        <div class="dec-grid">
+          <div class="dec-col">
+            <div class="panel dec-score-panel">
+              <div class="p-head"><div class="p-title">环境综合评分</div><div class="p-extra" id="dec-grade">--</div></div>
+              <div class="chart" id="chart-suit-gauge" data-chart></div>
+              <div class="dec-score-tip" id="dec-score-tip">--</div>
+            </div>
+            <div class="panel grow">
+              <div class="p-head"><div class="p-title">六维适宜度</div><div class="p-extra">vs 理想区间</div></div>
+              <div class="chart" id="chart-suit-radar" data-chart></div>
+            </div>
+          </div>
+          <div class="panel dec-list-panel">
+            <div class="p-head">
+              <div class="p-title">智能决策建议</div>
+              <div class="p-extra"><span id="dec-count">0 条</span> · 规则引擎实时分析</div>
+            </div>
+            <div class="dec-full-list" id="dec-list"></div>
+          </div>
+          <div class="dec-col">
+            <div class="panel dec-items-panel">
+              <div class="p-head"><div class="p-title">分项评分明细</div><div class="p-extra">0-100</div></div>
+              <div class="score-items" id="dec-score-items"></div>
+            </div>
+            <div class="panel grow">
+              <div class="p-head"><div class="p-title">自动控制策略</div><div class="p-extra">阈值 & 联动</div></div>
+              <div class="strategy-list" id="dec-strategy"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 7：系统设置 ================= -->
+      <section class="view view-system" id="view-system">
+        <div class="sys-grid">
+          <div class="panel sys-mqtt">
+            <div class="p-head">
+              <div class="p-title">云端 MQTT 接入</div>
+              <div class="p-extra"><span class="tag" id="sys-mqtt-tag">--</span></div>
+            </div>
+            <div class="form-grid">
+              <label class="fld"><span>Broker 地址</span><input type="text" id="sys-host" placeholder="101.132.249.184" /></label>
+              <label class="fld"><span>WebSocket 端口</span><input type="number" id="sys-port" placeholder="8083" /></label>
+              <label class="fld"><span>路径</span><input type="text" id="sys-path" placeholder="/mqtt" /></label>
+              <label class="fld"><span>用户名</span><input type="text" id="sys-user" placeholder="manager" /></label>
+              <label class="fld"><span>密码</span><input type="password" id="sys-pass" placeholder="••••••" /></label>
+              <label class="fld"><span>命令主题</span><input type="text" id="sys-topic-cmd" /></label>
+              <label class="fld"><span>状态主题</span><input type="text" id="sys-topic-status" /></label>
+              <label class="fld"><span>应答主题</span><input type="text" id="sys-topic-reply" /></label>
+            </div>
+            <div class="form-actions">
+              <button class="btn primary" data-act="mqtt-connect">保存并连接</button>
+              <button class="btn" data-act="mqtt-disconnect">断开</button>
+              <button class="btn" data-act="mqtt-reconnect"><svg class="ico"><use href="#ico-refresh"/></svg>重连</button>
+              <span class="sys-hint" id="sys-mqtt-hint"></span>
+            </div>
+            <div class="sys-note">浏览器需通过 ws:// 直连 EMQX WebSocket（默认 8083 /mqtt）。若当前页面为 HTTPS，请改用本地打开或配置 wss 地址。设备接入后本页配置将用于重新连接。</div>
+          </div>
+
+          <div class="panel sys-device">
+            <div class="p-head"><div class="p-title">设备信息</div><div class="p-extra"><button class="btn small" data-act="dev-refresh"><svg class="ico"><use href="#ico-refresh"/></svg>重新读取</button></div></div>
+            <div class="dev-info-grid">
+              <div class="dev-info"><span>固件版本</span><b id="sys-fw">--</b></div>
+              <div class="dev-info"><span>当前 WiFi</span><b id="sys-wifi">--</b></div>
+              <div class="dev-info"><span>网络状态</span><b id="sys-wifi-state">--</b></div>
+              <div class="dev-info"><span>最近数据</span><b id="sys-last-data">--</b></div>
+              <div class="dev-info"><span>RTC 校时</span><b id="sys-rtc-state">点击右侧同步</b></div>
+              <div class="dev-info"><span>报文统计</span><b id="sys-msg-count">0</b></div>
+            </div>
+            <div class="form-actions">
+              <button class="btn primary" data-act="dev-sync-time"><svg class="ico"><use href="#ico-clock"/></svg>同步设备时间</button>
+              <button class="btn" data-act="dev-read-all">读取版本 / WiFi</button>
+            </div>
+            <div class="dev-meta">
+              <div><i>MCU</i><span>STC8G2K64S4-36I-LQFP48 · IRC 11.0592MHz</span></div>
+              <div><i>执行器</i><span>水泵 P2.0 / 风扇 P2.1 / 加热 P2.2 / 补光 P2.3 / 舵机卷帘 P2.6</span></div>
+              <div><i>传感</i><span>SHT30 温湿度 · BH1750 光照 · 空气四合一 · YL-69 土壤 · 水位</span></div>
+              <div><i>通信</i><span>ESP-01S（UART4）云端 MQTT · BT04-A（UART3）蓝牙透传</span></div>
+            </div>
+          </div>
+
+          <div class="panel sys-wifi">
+            <div class="p-head"><div class="p-title">WiFi 配网</div><div class="p-extra">写入 EEPROM 掉电保存</div></div>
+            <div class="wifi-form">
+              <label class="fld"><span>WiFi 名称（SSID）</span><input type="text" id="sys-ssid" maxlength="32" placeholder="例如 abcd" /></label>
+              <label class="fld"><span>密码（开放网络留空）</span>
+                <div class="pwd-wrap">
+                  <input type="password" id="sys-ssid-pass" maxlength="64" placeholder="8~64 位" />
+                  <span class="pwd-eye" data-act="toggle-pass">显示</span>
+                </div>
+              </label>
+            </div>
+            <div class="wifi-history">
+              <div class="wh-head"><span>常用 WiFi</span><span class="link" data-act="wifi-clear-history">清空</span></div>
+              <div class="wh-list" id="sys-wifi-history"></div>
+            </div>
+            <div class="wifi-progress" id="sys-wifi-progress" hidden>
+              <div class="wp-head"><span id="sys-wifi-progress-text">准备中…</span><b id="sys-wifi-progress-pct">0%</b></div>
+              <div class="wp-bar"><div class="wp-fill" id="sys-wifi-progress-fill"></div></div>
+            </div>
+            <div class="form-actions">
+              <button class="btn primary" data-act="wifi-provision">开始配网</button>
+              <button class="btn" data-act="wifi-rollback">恢复默认 WiFi</button>
+            </div>
+            <div class="sys-note" id="sys-wifi-note">ESP-01S 仅支持 2.4GHz + WPA/WPA2 网络。配网指令会按 WIFICLR → WIFIS → WIFIP → WIFIEND 分块下发，随后轮询 WIFI? 确认设备真正上线（最长约 34 秒）；失败会给出原因并可一键回滚。</div>
+          </div>
+
+          <div class="panel sys-data">
+            <div class="p-head"><div class="p-title">数据与演示</div><div class="p-extra">本地存储</div></div>
+            <div class="data-rows">
+              <div class="data-row"><span>历史采样点</span><b id="sys-data-hist">0</b></div>
+              <div class="data-row"><span>告警记录</span><b id="sys-data-alarms">0</b></div>
+              <div class="data-row"><span>演示数据兜底</span><div class="switch on" id="sys-demo-switch" data-act="demo-toggle"></div></div>
+            </div>
+            <div class="form-actions">
+              <button class="btn small" data-act="sys-export-csv"><svg class="ico"><use href="#ico-export"/></svg>导出历史 CSV</button>
+              <button class="btn small" data-act="sys-export-json">导出报告 JSON</button>
+              <button class="btn small danger" data-act="sys-clear-hist">清空历史</button>
+              <button class="btn small danger" data-act="sys-clear-alarms">清空告警</button>
+            </div>
+            <div class="sys-note">未连接真实设备时自动启用演示数据（界面会标注「演示数据」），用于展示可视化效果；收到设备真实数据后自动切换为实时数据。</div>
+          </div>
+
+          <div class="panel sys-terminal">
+            <div class="p-head"><div class="p-title">指令终端</div><div class="p-extra">原始 MQTT 指令</div></div>
+            <div class="term-quick" id="sys-term-quick">
+              <span class="tchip" data-cmd="STATUS">STATUS</span>
+              <span class="tchip" data-cmd="VER">VER</span>
+              <span class="tchip" data-cmd="PARAM">PARAM</span>
+              <span class="tchip" data-cmd="WIFI?">WIFI?</span>
+              <span class="tchip" data-cmd="TIME">TIME</span>
+              <span class="tchip" data-cmd="CURTAIN,DEMO">CURTAIN,DEMO</span>
+              <span class="tchip" data-cmd="LIGHT,AUTO">LIGHT,AUTO</span>
+              <span class="tchip" data-cmd="SAVE">SAVE</span>
+            </div>
+            <div class="term-out" id="sys-term-out"></div>
+            <div class="term-input-row">
+              <span class="term-prompt">›</span>
+              <input type="text" id="sys-term-input" placeholder="输入指令，如 PUMP,1 或 SET,TEMP_HI,30（回车发送）" />
+              <button class="btn primary small" data-act="term-send">发送</button>
+            </div>
+            <div class="term-log-head"><span>收发日志</span><span class="link" data-act="term-clear-log">清空</span></div>
+            <div class="log-list term-log" id="sys-log-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="toast-layer" id="toast-layer"></div>
+
+<script src="assets/js/echarts.min.js"></script>
+<script src="assets/js/mqtt-lite.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/scene.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

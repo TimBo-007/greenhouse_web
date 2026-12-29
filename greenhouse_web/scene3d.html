@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>智慧大棚 · 多节点 3D 仿真场景</title>
+<link rel="stylesheet" href="assets/css/scene3d.css" />
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="labels"></div>
+
+<div id="fallback" hidden>
+  <b>3D 场景无法渲染</b>
+  <span id="fallback-msg">当前浏览器/环境未启用 WebGL。请使用 Chrome / Edge 打开，或在浏览器设置中开启硬件加速后重试。</span>
+</div>
+
+<!-- ================= 顶部栏 ================= -->
+<header class="s3-top">
+  <div class="s3-brand">
+    <div class="s3-logo">
+      <svg viewBox="0 0 24 24"><path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z"/><path d="M5 19c3-5 7-8 11-10"/></svg>
+    </div>
+    <div>
+      <div class="s3-title">智慧大棚 · 多节点 3D 仿真场景</div>
+      <div class="s3-sub">STC8G2K64S4 · 多节点传感网络 · 数字孪生演示</div>
+    </div>
+  </div>
+
+  <div class="s3-clock">
+    <div class="clock-main"><span id="clock-hm">--:--</span><span class="clock-sec" id="clock-s">:--</span></div>
+    <div class="clock-weather" id="clock-weather">棚外 --℃ · -- lx · 风 -- m/s</div>
+  </div>
+
+  <div class="s3-actions">
+    <div class="seg" id="mode-seg" title="仿真演示 / 接入实机（MQTT 只读同步）">
+      <button data-mode="sim" class="on">仿真演示</button>
+      <button data-mode="real">接入实机</button>
+    </div>
+    <button class="tbtn on" id="btn-labels" title="显示 / 隐藏节点标签">标签</button>
+    <button class="tbtn on" id="btn-links" title="显示 / 隐藏数据链路">链路</button>
+    <button class="tbtn" id="btn-reset" title="重置相机视角">重置视角</button>
+    <button class="tbtn" id="btn-panels" title="隐藏 / 显示两侧面板">面板</button>
+    <button class="tbtn" id="btn-full" title="全屏">全屏</button>
+    <a class="tbtn" href="index.html" title="返回数字孪生可视化平台">控制台</a>
+  </div>
+</header>
+
+<!-- ================= 左侧：节点部署 ================= -->
+<aside class="s3-panel s3-left" id="panel-left">
+  <div class="p-head">
+    <span class="p-title">传感节点部署</span>
+    <span class="p-tag" id="node-count">9 节点</span>
+  </div>
+  <div class="p-note">
+    多节点按测量需求挂装：空气 / 光照 / CO₂ 节点装在冠层与棚内呼吸带，土壤探头埋入各畦 20cm，水位节点装在水箱，气象站立在棚外。全部节点汇聚到主控网关 GW-01 再上云。
+  </div>
+  <div class="node-list" id="node-list"></div>
+
+  <div class="detail" id="node-detail" hidden>
+    <div class="detail-head">
+      <span class="detail-id" id="detail-id">--</span>
+      <span class="detail-name" id="detail-name">--</span>
+    </div>
+    <div class="detail-row"><span>安装位置</span><b id="detail-place">--</b></div>
+    <div class="detail-row"><span>传感类型</span><b id="detail-role">--</b></div>
+    <div class="detail-row"><span>上报路径</span><b id="detail-path">--</b></div>
+    <div class="detail-vals" id="detail-vals"></div>
+  </div>
+
+  <div class="legend">
+    <span><i class="dot ok"></i>正常</span>
+    <span><i class="dot warn"></i>预警</span>
+    <span><i class="dot alarm"></i>告警</span>
+    <span><i class="dot real"></i>实机数据</span>
+  </div>
+</aside>
+
+<!-- ================= 右侧：演示脚本 ================= -->
+<aside class="s3-panel s3-right" id="panel-right">
+  <div class="p-head">
+    <span class="p-title">演示脚本</span>
+    <span class="p-tag" id="scene-tag">自动演示</span>
+  </div>
+  <div class="scene-card">
+    <div class="scene-name"><span id="scene-name">自动演示</span><span class="scene-time" id="scene-time">--</span></div>
+    <div class="scene-desc" id="scene-desc">按脚本循环演示 6 个典型场景。</div>
+    <div class="scene-progress"><i id="scene-bar"></i></div>
+    <div class="play-row">
+      <button class="pbtn primary" id="btn-play">暂停</button>
+      <div class="seg speed" id="speed-seg" title="仿真时间流速">
+        <button data-speed="1" class="on">1×</button>
+        <button data-speed="4">4×</button>
+        <button data-speed="16">16×</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="preset-grid" id="preset-grid"></div>
+
+  <div class="p-head sub">
+    <span class="p-title">执行器</span>
+    <span class="p-tag" id="act-mode">自动控制</span>
+  </div>
+  <div class="act-list" id="act-list"></div>
+
+  <div class="p-head sub">
+    <span class="p-title">最近事件</span>
+    <span class="p-tag" id="alarm-count">0 条告警</span>
+  </div>
+  <div class="event-list" id="event-list"></div>
+</aside>
+
+<div class="s3-banner" id="real-banner" hidden></div>
+<div class="s3-hint" id="hint">左键拖动旋转 · 滚轮缩放 · 右键平移 · 点击节点 / 标签聚焦查看</div>
+
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/vendor/OrbitControls.js"></script>
+<script src="assets/js/mqtt-lite.js"></script>
+<script src="assets/js/scene3d.js"></script>
+</body>
+</html>
